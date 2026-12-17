@@ -7,6 +7,7 @@
 //   node burn.mjs
 
 import { writeFileSync, readFileSync, rmSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { KNOWN } from "./u.js";
 
@@ -34,7 +35,7 @@ const scratch = new URL("./burned.tmp.mjs", import.meta.url);
 writeFileSync(scratch, burned);
 
 try {
-  const got = execFileSync("node", [decodeURIComponent(scratch.pathname).replace(/^\//, "")], { encoding: "utf8" }).trim();
+  const got = execFileSync(process.execPath, [fileURLToPath(scratch)], { encoding: "utf8" }).trim();
   const left = (burned.match(/chuumind|Justichuu|fingerprint|owner/gi) || []).length;
 
   console.log("\nthe burned copy, in full\n");
@@ -46,7 +47,7 @@ try {
   console.log(got === KNOWN
     ? "\n1  it grew back. the key still resolves at chuumind.com/u\n"
     : "\n0  it did not\n");
-  process.exit(got === KNOWN ? 0 : 1);
+  process.exitCode = got === KNOWN ? 0 : 1;
 } finally {
   rmSync(scratch, { force: true });
 }
